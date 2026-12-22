@@ -1,5 +1,7 @@
 # JARVIS L4.1
 
+[**⬇ Download JARVIS Android APK (v0.3.0)**](https://github.com/Cyberboysatyam/Jarvis-L3/releases/download/android-v0.3.0/JARVIS-Android-v0.3-debug.apk) · Android 14+ · Debug test build. [Release notes](https://github.com/Cyberboysatyam/Jarvis-L3/releases/tag/android-v0.3.0)
+
 A Windows desktop assistant with an animated 3D interface, voice input, local memory and reviewed automation. It runs in a dedicated Microsoft Edge or Chrome window with a small local Python service. Assets and fonts are bundled.
 
 ## Pehli baar kaise chalayein
