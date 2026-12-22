@@ -1,0 +1,13 @@
+@echo off
+setlocal
+pushd "%~dp0"
+py -3 -I -c "import sys; assert sys.version_info >= (3,10)" >nul 2>&1
+if not errorlevel 1 (
+   py -3 -B -m unittest discover -v -s tests
+) else (
+   python -B -m unittest discover -v -s tests
+)
+echo These tests do not open apps or make external API calls.
+pause
+popd
+endlocal

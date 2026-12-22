@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b12">
+<title>JARVIS · Desktop assistant</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/icons.js"></script>
+<script defer src="/orb.js"></script>
+<script defer src="/voice.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+ <button class="logo" aria-label="Jarvis home" data-go="home"><img src="/mark.svg" alt="">JARVIS <span>L3</span></button>
+ <nav aria-label="Workspace">
+  <button class="on" data-go="home"><i data-i="wave"></i>Assistant</button>
+  <button data-panel="history"><i data-i="history"></i>Activity</button>
+  <button data-panel="memory"><i data-i="memory"></i>Memory</button>
+  <button data-panel="todo"><i data-i="checklist"></i>Tasks<span id="taskCount" hidden></span></button>
+ </nav>
+ <div class="utilities">
+  <div id="time"></div>
+  <button id="sound" class="icon" aria-label="Spoken replies" title="Toggle spoken replies"><i data-i="sound"></i></button>
+  <button data-panel="settings" class="icon" aria-label="Settings" title="Settings"><i data-i="gear"></i></button>
+ </div>
+</header>
+<main>
+ <section id="welcome">
+  <div id="stage">
+   <div id="aura"></div>
+   <canvas id="orb" width="760" height="760" aria-hidden="true"></canvas>
+   <aside id="telemetry">
+    <div class="asideHead"><i data-i="chip"></i>System</div>
+    <div class="meter"><div>CPU <b id="vcpu">—</b></div><div class="track"><em id="cpu"></em></div></div>
+    <div class="meter"><div>RAM <b id="vram">—</b></div><div class="track"><em id="ram"></em></div></div>
+    <div class="meter"><div>Disk <b id="vdisk">—</b></div><div class="track"><em id="disk"></em></div></div>
+    <div id="battery" hidden></div>
+   </aside>
+   <aside id="quick">
+    <div class="asideHead"><i data-i="bolt"></i>Quick tools</div>
+    <button data-panel="timer"><i data-i="timer"></i><span id="timerLabel">Focus timer</span><i data-i="chevron"></i></button>
+    <button data-panel="note"><i data-i="note"></i>Quick note<i data-i="chevron"></i></button>
+    <button data-go="camera"><i data-i="scan"></i>Camera vision<i data-i="chevron"></i></button>
+   </aside>
+  </div>
+  <div class="greeting">
+   <div id="ready" class="micro"><span class="light"></span><span id="status">Ready</span></div>
+   <h1 id="greeting"></h1>
+  </div>
+ </section>
+ <section id="conversation" hidden>
+  <div class="chatHead"><button data-go="home" class="quiet"><i data-i="back"></i>Home</button>
+   <div class="micro"><span class="light"></span><span id="chatStatus">Ready</span></div>
+   <button id="newChat" class="quiet"><i data-i="plus"></i>New chat</button>
+  </div>
+  <div id="feed" aria-live="polite" role="log"></div>
+ </section>
+ <section id="command">
+  <div id="attachment" hidden></div>
+  <div id="listening" hidden></div>
+  <div id="composer">
+   <button id="attach" class="icon" aria-label="Attach image or text file" title="Attach image or text file"><i data-i="clip"></i></button>
+   <input type="file" id="picker" accept="image/jpeg,image/webp,image/png,.md,.txt,.py,.csv,.js,.css,.html,.json,.java,.xml,.log" hidden>
+   <button data-go="camera" class="icon" title="Camera vision" aria-label="Open camera"><i data-i="camera"></i></button>
+   <span class="divider"></span>
+   <textarea id="query" rows="1" placeholder="Ask Jarvis or type a command…" aria-label="Message Jarvis" maxlength="6000" spellcheck="true"></textarea>
+   <button id="mic" class="circle" aria-label="Start voice input" title="Speak · Ctrl + Space"><i data-i="mic"></i></button>
+   <button id="send" class="circle" title="Send · Enter" aria-label="Send" hidden><i data-i="send"></i></button>
+   <button id="stop" class="circle" aria-label="Stop" title="Stop" hidden><i data-i="stop"></i></button>
+  </div>
+  <div class="subbar">
+   <button data-panel="engine" id="modelPick"><i data-i="cube"></i><span id="modelLabel">Local mode</span><i data-i="down"></i></button>
+   <button id="voiceHint"><kbd>Ctrl</kbd><span>+</span><kbd>Space</kbd> to speak</button>
+   <button id="examples"><i data-i="bulb"></i>Try a command</button>
+  </div>
+ </section>
+</main>
+<footer>
+ <div class="micro"><span class="light"></span><span id="online">Connecting</span></div>
+ <div class="footTools">
+  <button id="timerPill" data-panel="timer" hidden></button>
+  <button id="speechLang" data-panel="voice"><i data-i="globe"></i><span id="languageLabel">English (India)</span></button>
+  <button id="wake" role="switch" aria-checked="false">Hey Jarvis<span class="switch"></span></button>
+ </div>
+</footer>
+<dialog id="panel">
+ <div class="panelHead"><h2 id="panelTitle"></h2><button id="closePanel" class="icon" aria-label="Close"><i data-i="x"></i></button></div>
+ <div id="panelBody"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Please enable JavaScript to use Jarvis.</noscript>
+</body>
+</html>
