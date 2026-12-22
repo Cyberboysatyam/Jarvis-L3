@@ -132,3 +132,8 @@ The Python suite covers the local server, command grammar, planning, approval, c
 * web contains the UI, 3D renderer and voice controls. Bundled DM Sans, Space Grotesk and DM Mono fonts include the original licenses under web/fonts.
 
 Developer references include [Gemini compatibility](https://ai.google.dev/gemini-api/docs/openai), [OpenAI images](https://developers.openai.com/api/docs/guides/images-vision?api-mode=chat), [Groq vision](https://console.groq.com/docs/vision), [Groq speech](https://console.groq.com/docs/speech-to-text), [DeepSeek API](https://api-docs.deepseek.com/), [browser speech](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) and [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+
+## Android companion source preview
+
+The native Android companion v0.3 is in [android/](android/README.md), with Indian English/Hindi voice selection, friendly/professional guide tone, local document search, text-bearing PDF import on Android 15+, local portable workflows and optional manually approved Groq text answers. The Android source is not a compiled APK: Android SDK, device speech, PDF extraction and live provider testing remain unverified. No provider key is bundled.
