@@ -18,9 +18,11 @@ import providers as ai
 from level4 import Level4
 
 DEFAULTS = dict(name='Satyam', active='Local', language='en-IN', speech='Browser',
-                speak=True, share=False, motion=True, voice='', rate=1.0)
+                speak=True, share=False, motion=True, voice='', rate=1.0,
+                voiceEnglish='', voiceHindi='', voiceTone='natural', onlineVoice=False, replyStyle='auto')
 OPTIONS = dict(active=('Local', *ai.PROVIDERS), language=('en-IN', 'hi-IN', 'en-US', 'en-GB'),
-               speech=('Browser', *ai.AUDIO))
+               speech=('Browser', *ai.AUDIO), voiceTone=('natural','friendly','calm','professional'),
+               replyStyle=('auto','hinglish','hindi','indian-english'))
 KINDS = ('memory', 'todo', 'note', 'timer')
 LIFETIME = 180
 
@@ -87,8 +89,8 @@ class Assistant:
             elif name == 'rate':
                 if type(v) not in (int, float) or not .65 <= v <= 1.45:
                     raise Problem('Select a speed between 0.65 and 1.45.')
-            elif name in ('name', 'voice'):
-                v = commands.text(v, 32 if name == 'name' else 300, empty=name == 'voice')
+            elif name in ('name', 'voice', 'voiceEnglish', 'voiceHindi'):
+                v = commands.text(v, 32 if name == 'name' else 300, empty=name != 'name')
             elif type(v) is not bool:
                 raise Problem('Invalid switch.')
             clean[name] = v
@@ -312,7 +314,7 @@ class Assistant:
             else:
                 source = prefs['active']
                 history, memories = self.context(source, prefs['share'])
-                reply, steps = ai.ask(self.credentials(source), q, history, memories, photo, doc)
+                reply, steps = ai.ask(self.credentials(source), q, history, memories, photo, doc, reply_style=prefs['replyStyle'])
         try:
             checked = commands.validate(steps)
         except Problem as error:

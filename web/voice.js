@@ -1,4 +1,30 @@
 'use strict';
+// Device speech profile helpers: no invented voice IDs, no secret background output.
+const JARVIS_TONES = Object.freeze({
+  natural:{title:'Natural',rate:1,pitch:1},
+  friendly:{title:'Friendly',rate:1.03,pitch:1.08},
+  calm:{title:'Calm',rate:.90,pitch:.94},
+  professional:{title:'Professional',rate:.97,pitch:1}
+});
+function spokenLanguage(text, preferred='en-IN'){
+  if(/[\u0900-\u097f]/.test(text))return 'hi-IN';
+  return preferred==='hi-IN'?'en-IN':preferred;
+}
+function selectSpeechVoice(voices,lang,profile){
+  const primary=lang.toLowerCase().split('-')[0];
+  const compatible=voices.filter(v=>v.lang?.toLowerCase().split('-')[0]===primary&&(v.localService||profile.onlineVoice===true));
+  const desired=primary==='hi'?profile.voiceHindi:profile.voiceEnglish;
+  return compatible.find(v=>v.voiceURI===desired)||
+    compatible.find(v=>v.voiceURI===profile.voice)||
+    compatible.find(v=>v.lang.toLowerCase()===lang.toLowerCase()&&v.localService)||
+    compatible.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||
+    compatible.find(v=>v.localService)||compatible[0]||null;
+}
+function speechProsody(profile){
+  const tone=JARVIS_TONES[profile.voiceTone]||JARVIS_TONES.natural;
+  const rate=Number.isFinite(profile.rate)?profile.rate:1;
+  return {rate:Math.max(.65,Math.min(1.45,rate*tone.rate)),pitch:tone.pitch};
+}
 function voiceControl({prefs,call,notice,change,submit,available}) {
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const synth=window.speechSynthesis;
@@ -35,8 +61,9 @@ function voiceControl({prefs,call,notice,change,submit,available}) {
     if(on){silence();queueWake(10)}else clearTimeout(wakeTimer);
   }
   function stop(){setWake(false);silence()}
-  function speak(text,explicit=false){
-    if(!explicit&&!prefs().speak){queueWake();return}
+  function speak(text,explicit=false,override){
+    const profile=override||prefs();
+    if(!explicit&&!profile.speak){queueWake();return}
     if(!synth){notice('Speech output is unavailable on this device.',true);return}
     haltMic();silence();
     const speech=text.replace(/\x60{3}[\s\S]*?\x60{3}/g,' Code is on screen. ').replace(/[*#_\x60]/g,'').slice(0,1800);
@@ -46,12 +73,15 @@ function voiceControl({prefs,call,notice,change,submit,available}) {
       if(!segment){utterance=null;status();queueWake(600);return}
       const u=new SpeechSynthesisUtterance(segment);
       utterance=u;
-      u.lang=/[\u0900-\u097f]/.test(segment)?'hi-IN':prefs().language;
-      const voices=synth.getVoices();
-      const choice=voices.find(v=>v.voiceURI===prefs().voice)||
-        voices.find(v=>v.localService&&v.lang===u.lang)||voices.find(v=>v.lang===u.lang);
-      if(choice)u.voice=choice;
-      u.rate=prefs().rate;
+      u.lang=spokenLanguage(segment,profile.language);
+      const choice=selectSpeechVoice(synth.getVoices(),u.lang,profile);
+      if(!choice){
+        utterance=null;status();queueWake();
+        notice('No compatible permitted voice for '+u.lang+'. Add that language in system speech settings or explicitly allow online voices.',true);return;
+      }
+      u.voice=choice;
+      const tone=speechProsody(profile);u.rate=tone.rate;u.pitch=tone.pitch;
+      u.lang=choice.lang;
       u.onend=()=>{if(utterance===u)next()};
       u.onerror=()=>{if(utterance!==u)return;utterance=null;status();queueWake();notice('Voice unavailable. Select a different system voice in Settings.',true)};
       status();

@@ -23,6 +23,24 @@ class Level4Test(unittest.TestCase):
         self.a=Assistant(self.temp.name)
     def knowledge(self,op,**kwargs): return self.a.api("knowledge",dict(op=op,**kwargs))
     def flow(self,op,**kwargs): return self.a.api("workflow",dict(op=op,**kwargs))
+    def test_indian_voice_profiles_persist(self):
+        saved=self.a.settings({"language":"hi-IN","voiceEnglish":"English India","voiceHindi":"Hindi India","voiceTone":"friendly","onlineVoice":False,"replyStyle":"hinglish"})
+        self.assertEqual(saved["prefs"]["language"],"hi-IN")
+        self.assertEqual(saved["prefs"]["voiceHindi"],"Hindi India")
+        self.assertEqual(Assistant(self.temp.name).prefs()["voiceTone"],"friendly")
+        self.assertFalse(Assistant(self.temp.name).prefs()["onlineVoice"])
+        with self.assertRaises(Problem): self.a.settings({"voiceTone":"made-up"})
+        with self.assertRaises(Problem): self.a.settings({"onlineVoice":"true"})
+        with self.assertRaises(Problem): self.a.settings({"replyStyle":"unapproved"})
+    @patch("providers.completion")
+    def test_reply_language_preference_preserves_approval(self,complete):
+        self.a.configure({"name":"Gemini","model":"demo","key":"fake-test-key"})
+        self.a.settings({"replyStyle":"hinglish"})
+        complete.return_value=json.dumps({"reply":"Theek hai","steps":[{"kind":"todo","value":"Read notes"}]})
+        result=self.a.ask({"query":"Please organize a reading plan","source":"Gemini"})
+        self.assertIn("Roman-script Hindi",complete.call_args.args[1][0]["content"])
+        self.assertEqual(result["job"]["state"],"pending")
+        self.assertFalse(self.a.state()["records"])
     def test_search_citations_persist_and_delete(self):
         self.knowledge("import",name="study.txt",content=b64(b"Intro\nPython lists preserve order.\nOther notes."))
         x=self.knowledge("search",query="What is Python list?")["results"]

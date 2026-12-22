@@ -1,4 +1,4 @@
-# JARVIS L4
+# JARVIS L4.1
 
 A Windows desktop assistant with an animated 3D interface, voice input, local memory and reviewed automation. It runs in a dedicated Microsoft Edge or Chrome window with a small local Python service. Assets and fonts are bundled.
 
@@ -39,11 +39,13 @@ The portable workflow validation and local text ranking live in portable.py, ind
 
 ## Voice aur camera
 
+**Level 4.1 Indian Voice Studio:** Hindi (Devanagari) and Indian English are separate voice profiles. Roman/Hinglish text uses a compatible English voice; Devanagari text uses a compatible Hindi voice. Tone adjusts pitch and speed, not voice identity. If a compatible permitted voice is missing, the app tells you rather than secretly using an online voice. Install system voice language support if needed.
+
 | Control | Kaam |
 | --- | --- |
 | Mic or Ctrl + Space | Speak one command. The first click shows where audio goes. Spoken replies apply to voice commands. Use Read aloud under typed answers. |
 | Hey Jarvis | Optional browser wake mode. Say “Hey Jarvis, system status” in one phrase or say the wake phrase and then your command within nine seconds. |
-| Settings → Voice & language | Select English (India) or Hindi, voice and speed. Browser recognition and speech synthesis vary by browser, service and installed languages. Browser speech may process audio online, including while waiting for the wake phrase. |
+| Settings → Voice & language | Select Indian English or Hindi recognition; choose distinct available Indian English and Hindi output voices, speaking tone (Natural, Friendly, Calm, Professional) and speed. Play Hindi and English samples before saving. Choose a cloud reply style (match input, Hinglish, Hindi or Indian English). Local device speech is preferred by default; only the explicit online output toggle permits online voices. Browser recognition may itself use an online service, including while waiting for the opt-in wake phrase. Actual voice names, accents and availability depend on installed device speech engines. |
 | Gemini or Groq dictation | Connect a key first, then choose the input engine. Tap the mic, speak and press Stop to send the clip. Esc discards the recording before upload. Maximum 30 seconds. Wake mode uses browser recognition separately. |
 | Windows dictation | If browser speech fails, click the text box and press Win + H, check the transcript, then press Enter. |
 | Camera vision | Allow the camera, capture and inspect one frame. Attach it, type a question, check the named provider and press Send. Closing the panel or capturing the frame stops the stream. |

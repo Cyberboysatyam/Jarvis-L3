@@ -284,6 +284,7 @@ function cleanupCamera(){
   stream=null;photo=null;
 }
 function closePanel(){
+  if(tab==='voice')voice.silence();
   cleanupCamera();tab='';dialog.close();body.replaceChildren();voice.queueWake();
 }
 function openPanel(name,title,html){
@@ -314,7 +315,7 @@ function settingsPanel(){
     check('share','Include my 15 latest saved memories in AI requests',p.share)+
     '<p class="help">Notes, tasks and memories stay on this computer unless you choose to share them. Chat history keeps the last 50 entries locally.</p>'+
     '<div class="actions"><button class="outline" id="quit">'+icon('power')+'Quit</button><button class="primary" id="saveSettings">Save changes</button></div>'+
-    '<div class="sectionLabel">Jarvis · Desktop 4.0</div>');
+    '<div class="sectionLabel">Jarvis · Desktop 4.1</div>');
   click('#saveSettings',async()=>{
     await savePrefs({name:$('#name').value.trim(),motion:$('#motion').checked,share:$('#share').checked});
     closePanel();notify('Settings saved.');
@@ -385,34 +386,51 @@ function voicePanel(){
   const p=data.prefs;
   const engines=['Browser',...Object.keys(data.providers).filter(n=>data.providers[n].ready&&data.providers[n].audio)];
   const voices=()=>window.speechSynthesis?.getVoices()||[];
-  openPanel('voice','Voice & language',
+  const replyStyles={auto:'Match my message',hinglish:'Hinglish (Roman Hindi)',hindi:'Hindi (Devanagari)','indian-english':'Indian English'};
+  openPanel('voice','Indian Voice Studio',
     '<div class="sectionLabel">Input</div><label for="engine">Speech recognition</label>'+
     '<select id="engine">'+engines.map(n=>option(n,n==='Browser'?'Browser speech':n==='Groq'?'Groq Whisper':n+' audio',p.speech)).join('')+'</select>'+
-    '<p class="help">Browser speech may use an online service. Connect Gemini or Groq for tap-to-record dictation. The chosen speech service receives your audio. The active chat provider can separately receive its transcript.</p>'+
-    '<label for="lang">Browser speech language</label><select id="lang">'+Object.entries(languages).map(([value,l])=>option(value,l,p.language)).join('')+'</select>'+
+    '<p class="help">Browser speech may use an online service. The chosen speech service receives audio when you explicitly record; the active chat provider can receive its transcript.</p>'+
+    '<label for="lang">Input language / accent</label><select id="lang">'+Object.entries(languages).map(([value,l])=>option(value,l,p.language)).join('')+'</select>'+
     '<div class="sectionLabel">Output</div>'+check('talk','Read replies to voice commands aloud',p.speak)+
-    '<label for="voiceList">Speech voice</label><select id="voiceList"></select>'+
-    '<label for="rate">Speed <span id="speed">'+p.rate.toFixed(2)+'×</span></label><input id="rate" type="range" min=".65" max="1.45" step=".05" value="'+p.rate+'">'+
-    '<p class="help">System voices depend on installed languages. Online voices can send text to their speech service.</p>'+
-    '<div class="actions"><button class="outline" id="sample">Play sample</button><button id="saveVoice" class="primary">Save voice</button></div>');
+    '<label for="voiceEnglish">Indian English voice</label><select id="voiceEnglish"></select>'+
+    '<label for="voiceHindi">Hindi (India) voice</label><select id="voiceHindi"></select>'+
+    '<p id="voiceAvailability" class="help" aria-live="polite"></p>'+
+    check('onlineVoice','Allow online device speech voices',p.onlineVoice===true)+
+    '<p class="help">With this off, only local device voices are used. Install a compatible system voice if unavailable. Available names and accents depend on your Windows/browser speech engine; no voice gender is assumed.</p>'+
+    '<label for="voiceTone">Speaking tone</label><select id="voiceTone">'+Object.entries(JARVIS_TONES).map(([v,t])=>option(v,t.title,p.voiceTone||'natural')).join('')+'</select>'+
+    '<label for="rate">Base speed <span id="speed">'+p.rate.toFixed(2)+'×</span></label><input id="rate" type="range" min=".65" max="1.45" step=".05" value="'+p.rate+'">'+
+    '<label for="replyStyle">Cloud assistant reply language</label><select id="replyStyle">'+Object.entries(replyStyles).map(([v,l])=>option(v,l,p.replyStyle||'auto')).join('')+'</select>'+
+    '<p class="help">This controls AI conversational replies. Local command summaries continue to use existing templates. Voice selection adapts to Latin/Hindi text.</p>'+
+    '<div class="actions voiceSamples"><button class="outline" id="sampleEnglish">English sample</button><button class="outline" id="sampleHindi">Hindi sample</button><button class="outline" id="sampleStop">Stop sample</button><button id="saveVoice" class="primary">Save voice</button></div>');
+  let selectedEnglish=p.voiceEnglish||p.voice||'',selectedHindi=p.voiceHindi||p.voice||'';
+  let firstFill=true;
   function fill(){
-    const list=$('#voiceList');if(!list)return;
-    const v=list.value||p.voice;
-    list.innerHTML=option('','Automatic',v)+voices().map(item=>option(item.voiceURI,item.name+' · '+item.lang+(item.localService?'':' · Online'),v)).join('');
+    const english=$('#voiceEnglish'),hindi=$('#voiceHindi');if(!english||!hindi)return;
+    if(!firstFill){selectedEnglish=english.value;selectedHindi=hindi.value}
+    firstFill=false;
+    const allow=$('#onlineVoice').checked===true;
+    const list=voices().filter(v=>v.localService||allow);
+    function items(primary){return list.filter(v=>v.lang.toLowerCase().startsWith(primary)).sort((a,b)=>((b.lang.toLowerCase()===primary+'-in')-(a.lang.toLowerCase()===primary+'-in'))||a.name.localeCompare(b.name))}
+    const en=items('en'),hi=items('hi');
+    const label=v=>v.name+' · '+v.lang+(v.localService?' · Local':' · Online');
+    english.innerHTML=option('','Automatic compatible English voice','')+en.map(v=>option(v.voiceURI,label(v),selectedEnglish)).join('');
+    hindi.innerHTML=option('','Automatic compatible Hindi voice','')+hi.map(v=>option(v.voiceURI,label(v),selectedHindi)).join('');
+    $('#voiceAvailability').textContent='Permitted installed voices: '+en.length+' English · '+hi.length+' Hindi. '+(!hi.length?'No Hindi voice is available with current privacy settings.':'India-language matches are preferred.');
   }
   fill();window.speechSynthesis?.addEventListener('voiceschanged',fill,{once:true});
+  $('#onlineVoice').onchange=fill;
   $('#rate').oninput=()=>$('#speed').textContent=Number($('#rate').value).toFixed(2)+'×';
-  click('#sample',()=>{
-    if(!window.speechSynthesis)throw Error('Speech output is unavailable.');
-    voice.silence();speechSynthesis.cancel();
-    const s=new SpeechSynthesisUtterance($('#lang').value==='hi-IN'?'नमस्ते, मैं जार्विस हूँ।':'Hello, I’m Jarvis. Ready when you are.');
-    s.lang=$('#lang').value;s.rate=Number($('#rate').value);
-    const v=voices().find(item=>item.voiceURI===$('#voiceList').value);if(v)s.voice=v;speechSynthesis.speak(s);
-  });
+  function profile(){
+    return {...p,language:$('#lang').value,voice:'',voiceEnglish:$('#voiceEnglish').value,voiceHindi:$('#voiceHindi').value,voiceTone:$('#voiceTone').value,rate:Number($('#rate').value),onlineVoice:$('#onlineVoice').checked===true};
+  }
+  click('#sampleEnglish',()=>voice.speak('Hello, I am Jarvis. Namaste! Ready when you are.',true,{...profile(),language:'en-IN'}));
+  click('#sampleHindi',()=>voice.speak('नमस्ते सत्यं, मैं जार्विस हूँ। बताइए, आज मैं आपकी क्या मदद करूँ?',true,{...profile(),language:'hi-IN'}));
+  click('#sampleStop',()=>voice.silence());
   click('#saveVoice',async()=>{
-    voice.stop();
-    await savePrefs({language:$('#lang').value,speech:$('#engine').value,speak:$('#talk').checked,voice:$('#voiceList').value,rate:Number($('#rate').value)});
-    closePanel();notify('Voice settings saved.');
+    const v=profile();voice.stop();
+    await savePrefs({language:v.language,speech:$('#engine').value,speak:$('#talk').checked,voice:'',voiceEnglish:v.voiceEnglish,voiceHindi:v.voiceHindi,voiceTone:v.voiceTone,rate:v.rate,onlineVoice:v.onlineVoice,replyStyle:$('#replyStyle').value});
+    closePanel();notify('Indian voice settings saved.');
   });
 }
 function micPanel(wake){

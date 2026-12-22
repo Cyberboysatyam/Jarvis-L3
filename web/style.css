@@ -237,3 +237,5 @@ video.preview{transform:scaleX(-1)}
 .l4-grip{cursor:grab}
 .l4-grip:active{cursor:grabbing}
 @media(max-width:600px){nav button{gap:4px;font-size:11px}nav button svg{width:13px}#studioDue{padding:1px 4px}.l4-step .split button{padding:7px 9px}}
+
+.voiceSamples{flex-wrap:wrap;gap:8px}

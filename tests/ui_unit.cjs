@@ -124,3 +124,19 @@ test('Studio local search escapes source excerpts and workflow builder reorders 
   assert.equal(save[1].workflow.steps[0].kind,'timer');
   assert.ok(!h.sent.some(([url])=>url==='/api/job'));
 });
+
+test('Indian voice selection is language-matched and excludes online voices by default',()=>{
+  const h=harness();
+  const r=h.run(`(()=>{
+    const voices=[{name:'English US',voiceURI:'enUS',lang:'en-US',localService:true},{name:'Hindi online',voiceURI:'hiOnline',lang:'hi-IN',localService:false},{name:'English India',voiceURI:'enIN',lang:'en-IN',localService:true},{name:'Hindi India',voiceURI:'hiIN',lang:'hi-IN',localService:true}];
+    return [
+      selectSpeechVoice(voices,'en-IN',{voiceHindi:'hiIN'}).voiceURI,
+      selectSpeechVoice(voices,'hi-IN',{voiceHindi:'hiOnline'}).voiceURI,
+      selectSpeechVoice(voices,'hi-IN',{voiceHindi:'hiOnline',onlineVoice:true}).voiceURI,
+      selectSpeechVoice([voices[1]],'hi-IN',{}),
+      spokenLanguage('नमस्ते','en-IN'),spokenLanguage('Namaste','hi-IN'),
+      speechProsody({rate:1,voiceTone:'calm'}).rate
+    ]
+  })()`);
+  assert.deepEqual(Array.from(r),['enIN','hiIN','hiOnline',null,'hi-IN','en-IN',.9]);
+});
