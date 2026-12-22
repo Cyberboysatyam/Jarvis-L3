@@ -227,3 +227,13 @@ video.preview{transform:scaleX(-1)}
 @media(max-height:710px) and (max-width:820px){header{height:94px}}
 @media(max-height:525px){aside{display:none}footer{display:none}body{overflow-y:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Level 4 local studio */
+#studioDue:not([hidden]){padding:2px 6px;border-radius:12px;background:#e6a956;color:#07131b;font-size:11px}
+.l4-result,.l4-step{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#0d1a27;overflow-wrap:anywhere}
+.l4-step .split{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.l4-result .actions{flex-wrap:wrap;gap:8px}
+.l4-result p{margin:8px 0}
+.l4-result .preserve{max-height:15rem;overflow:auto;white-space:pre-wrap}
+.l4-grip{cursor:grab}
+.l4-grip:active{cursor:grabbing}
+@media(max-width:600px){nav button{gap:4px;font-size:11px}nav button svg{width:13px}#studioDue{padding:1px 4px}.l4-step .split button{padding:7px 9px}}

@@ -15,6 +15,7 @@ import commands
 import desktop
 from desktop import Problem
 import providers as ai
+from level4 import Level4
 
 DEFAULTS = dict(name='Satyam', active='Local', language='en-IN', speech='Browser',
                 speak=True, share=False, motion=True, voice='', rate=1.0)
@@ -51,6 +52,7 @@ class Assistant:
             """)
             row = db.execute("SELECT boundary FROM session WHERE key='context'").fetchone()
             self.context_after = row[0] if row else 0
+        self.level4 = Level4(self)
 
     @contextmanager
     def connection(self):
@@ -410,6 +412,8 @@ class Assistant:
                     s['label'] + ' · ' + (s['result'] or s['status']) for s in job['steps']))
 
     def api(self, action, params):
+        if action in ('knowledge', 'workflow'):
+            return self.level4.api(action, params)
         if action == 'state':
             return self.state()
         if action == 'stats':

@@ -12,6 +12,7 @@ Notes/
 __pycache__/
 *.py[cod]
 .venv/
+.venv-knowledge/
 venv/
 .pytest_cache/
 .coverage

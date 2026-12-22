@@ -3,6 +3,14 @@ setlocal
 pushd "%~dp0"
 if not exist "web\index.html" goto missing
 if not exist "main.py" goto missing
+if exist ".venv-knowledge\Scripts\python.exe" (
+  ".venv-knowledge\Scripts\python.exe" -I -c "import sys,sqlite3,pypdf; assert sys.version_info >= (3,10)" >nul 2>&1
+  if not errorlevel 1 (
+    ".venv-knowledge\Scripts\python.exe" -I -B launch.py
+    if errorlevel 1 goto failed
+    goto done
+  )
+)
 py -3 -I -c "import sys,sqlite3; assert sys.version_info >= (3,10)" >nul 2>&1
 if not errorlevel 1 (
   py -3 -I -B launch.py

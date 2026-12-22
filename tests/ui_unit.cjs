@@ -39,7 +39,9 @@ function harness(){
   const fetch=async(url,opts)=>{
     sent.push([url,JSON.parse(opts.body)]);
     return {ok:true,json:async()=>url.endsWith('stats')?{cpu:20,disk:60,ram:30}:
-      url.endsWith('ask')?{reply:'Hello',source:'Local',job:null}:data};
+      url.endsWith('ask')?{reply:'Hello',source:'Local',job:null}:
+      url.endsWith('knowledge')?(JSON.parse(opts.body).op==='search'?{results:[{name:'<doc>',line:2,text:'<source>'}]}:{docs:[]}):
+      url.endsWith('workflow')?{workflows:[]}:data};
   };
   const ctx={document:doc,fetch,history:{replaceState(){}},sessionStorage:{getItem(){},setItem(){}},
     crypto:{randomUUID:()=>1},location:{hash:'#testing'},coreOrb:{motion(){},state(){},input(){}},
@@ -48,7 +50,7 @@ function harness(){
     matchMedia:()=>({matches:false}),AbortController,console};
   vm.createContext(ctx);
   const run=script=>vm.runInContext(script,ctx);
-  ['icons.js','voice.js','app.js'].forEach(name=>run(read(name)));
+  ['icons.js','voice.js','app.js','level4.js'].forEach(name=>run(read(name)));
   return {ctx,run,els:elements,sent,timers};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
@@ -101,5 +103,24 @@ test('Plan starts pending and escapes untrusted values',async()=>{
   assert.equal(h.run('activePlan.job.state'),'pending');
   const card=h.ctx.document.body.querySelector('.plan');
   assert.match(card.innerHTML,/&lt;tag&gt;/);
+  assert.ok(!h.sent.some(([url])=>url==='/api/job'));
+});
+
+test('Studio local search escapes source excerpts and workflow builder reorders saved steps',async()=>{
+  const h=harness();await tick();
+  h.run('level4Panel()');
+  assert.match(h.els.get('#panelBody').innerHTML,/Knowledge Base/);
+  await h.run('knowledgePanel()');
+  h.els.get('#kbQuery').value='study';
+  await h.els.get('#kbSearch').onclick();
+  assert.match(h.els.get('#kbResults').innerHTML,/&lt;source&gt;/);
+  assert.doesNotMatch(h.els.get('#kbResults').innerHTML,/<source>/);
+  await h.run('workflowPanel()');
+  h.els.get('#wfExample').onclick();
+  h.run('l4Move(0,2)');
+  assert.equal(h.run('l4Steps[0].kind'),'timer');
+  await h.els.get('#wfSave').onclick();
+  const save=h.sent.find(([url,p])=>url==='/api/workflow'&&p.op==='save');
+  assert.equal(save[1].workflow.steps[0].kind,'timer');
   assert.ok(!h.sent.some(([url])=>url==='/api/job'));
 });

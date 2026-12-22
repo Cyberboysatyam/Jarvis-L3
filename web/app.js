@@ -314,7 +314,7 @@ function settingsPanel(){
     check('share','Include my 15 latest saved memories in AI requests',p.share)+
     '<p class="help">Notes, tasks and memories stay on this computer unless you choose to share them. Chat history keeps the last 50 entries locally.</p>'+
     '<div class="actions"><button class="outline" id="quit">'+icon('power')+'Quit</button><button class="primary" id="saveSettings">Save changes</button></div>'+
-    '<div class="sectionLabel">Jarvis · Desktop 3.0</div>');
+    '<div class="sectionLabel">Jarvis · Desktop 4.0</div>');
   click('#saveSettings',async()=>{
     await savePrefs({name:$('#name').value.trim(),motion:$('#motion').checked,share:$('#share').checked});
     closePanel();notify('Settings saved.');
@@ -568,7 +568,7 @@ function showPanel(name,opts={}){
   if(['note','timer','todo','memory'].includes(name))return recordsPanel(name,opts);
   if(name==='history')return refresh().then(historyPanel);
   return ({engine:enginePanel,settings:settingsPanel,voice:voicePanel,camera:cameraPanel,
-           examples:examplesPanel,compare:comparePanel,routines:routinesPanel,mic:()=>micPanel(false),wake:()=>micPanel(true)})[name]?.();
+           examples:examplesPanel,compare:comparePanel,routines:routinesPanel,level4:level4Panel,knowledge:knowledgePanel,workflows:workflowPanel,mic:()=>micPanel(false),wake:()=>micPanel(true)})[name]?.();
 }
 document.addEventListener('click',guard(async e=>{
   const el=e.target.closest('button');

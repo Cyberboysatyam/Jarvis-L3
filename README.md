@@ -1,4 +1,4 @@
-# JARVIS L3
+# JARVIS L4
 
 A Windows desktop assistant with an animated 3D interface, voice input, local memory and reviewed automation. It runs in a dedicated Microsoft Edge or Chrome window with a small local Python service. Assets and fonts are bundled.
 
@@ -6,11 +6,36 @@ A Windows desktop assistant with an animated 3D interface, voice input, local me
 
 1. Windows 10 ya 11 par poori ZIP extract karo. Saari files ek saath rakho.
 2. Python 3.10 ya newer chahiye. Agar Python 3.14 installed hai to seedha next step karo. Zarurat ho to [Python for Windows](https://www.python.org/downloads/windows/) install karo aur Python launcher ya PATH option select karo.
-3. **Start-Jarvis.cmd** double-click karo. Python ke saath koi extra pip package, Node.js, administrator access ya local AI model install nahi karna hai. Browser ki app window khulegi. Agar Edge ya Chrome normal location par nahi milta hai, default browser use hoga.
+3. **Start-Jarvis.cmd** double-click karo. Core features ke liye koi extra pip package, Node.js, administrator access ya local AI model install nahi karna hai. PDF import ke liye optional Enable-PDF.cmd available hai. Browser ki app window khulegi. Agar Edge ya Chrome normal location par nahi milta hai, default browser use hoga.
 4. **System status** type karke Enter dabao. CPU, RAM aur disk ki reading dikhegi. Mic aur camera startup par off rehte hain.
 5. **GitHub kholo aur 25 minute ka timer lagao** try karo. Dono steps dekho. **Approve & run** se execution start hota hai. **Cancel** se pending plan rukta hai.
 
 **Settings → Quit** se poora app band hota hai. Window close karne par local service bhi exit karti hai. Local address ko bookmark mat karo. Har launch par naya session banta hai.
+
+## Level 4 · JARVIS Studio
+
+Open **Studio** in the top navigation. The older assistant, memory, timers, routines and provider settings remain available. The application continues to use the original local JarvisL3 data directory to preserve existing records.
+
+### Knowledge Base
+
+1. Choose **Knowledge Base → Choose file**, select a trusted TXT, Markdown, CSV or text-based PDF (up to 2 MB) and click **Import selected file**.
+2. Ask a question or enter keywords, then click **Find source passages**. Ranked exact excerpts show the source filename, text line and PDF page (where applicable). Local search does not make network requests. If an AI provider is connected, optionally review and explicitly send the displayed excerpts and question for a cited answer. This separate request has no tools, history, memory or filenames. Check generated claims and citations against the source excerpts. No document text is included with normal provider prompts.
+3. Remove a document from the index to remove its searchable entries. The original file is unchanged; ordinary SQLite deletion is not secure erasure.
+4. PDFs are optional and require the pinned parser from requirements-knowledge.txt. Double-click **Enable-PDF.cmd** once to install into a project-local environment, then reopen the launcher. No admin access is needed if Python can create a venv. Text files work without this dependency. Only text-based, unencrypted PDFs up to 80 pages are supported; scanned PDFs require OCR separately.
+
+Limits: 30 indexed documents, 160,000 extracted characters and 5,000 chunks per document. Queries return up to six excerpts. Indexes are saved locally and are not encrypted by this application; do not index passwords or sensitive documents you cannot store locally. PDF extraction operates on explicitly selected files only.
+
+### Visual Workflow Builder
+
+1. Open **Studio → Workflow Builder**. Load the sample Study session or add steps manually.
+2. Rearrange steps by dragging the handle or using the up/down buttons. Edit the values and save with an optional future review date.
+3. Revisit Saved workflows and click **Review**. The original one-use approval screen shows the exact ordered steps; only pressing Approve & run starts the local actions. Cancel stops remaining steps.
+4. A due review shows a badge while JARVIS is open; it never executes the workflow in the background. Dismiss the reminder separately. Export JSON to retain a portable, versioned description; inspect it before sharing because it contains the workflow values.
+5. The current portable action catalog contains notes, to-do entries, memory and timers. It deliberately excludes shell commands, network actions and arbitrary device access. Existing Windows routines remain separate.
+
+### Mobile-ready design
+
+The portable workflow validation and local text ranking live in portable.py, independent of Windows. The Level4 storage adapter uses SQLite and the existing local approval engine; the Windows-specific UI and action adapters remain separate. See ANDROID-ROADMAP.md for the shared data contract and proposed Kotlin implementation. This is the Windows Level 4 build, not an APK.
 
 ## Voice aur camera
 
